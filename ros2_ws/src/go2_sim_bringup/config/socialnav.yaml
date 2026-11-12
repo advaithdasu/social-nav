@@ -1,0 +1,54 @@
+# Parameters for the ROS side of the SocialNav Go2 demo. Keep floats as floats.
+socialnav_client:
+  ros__parameters:
+    use_sim_time: true
+    server_url: "http://127.0.0.1:18765"
+    image_topic: /camera/image_raw
+    odom_topic: /odom
+    goal_topic: /goal_pose
+    waypoints_topic: /socialnav/waypoints
+    status_topic: /socialnav/status
+    rate_hz: 4.0
+    history_dt: 1.0        # sim seconds between the 5 history frames (see docs/SOCIALNAV_IO.md)
+    store_dt: 0.2
+    step_scale: 0.5        # metres per SocialNav step unit
+    max_goal_steps: 20.0
+    request_timeout_s: 5.0
+    jpeg_quality: 90
+    seed: -1
+
+waypoint_follower:
+  ros__parameters:
+    use_sim_time: true
+    waypoints_topic: /socialnav/waypoints
+    odom_topic: /odom
+    goal_topic: /goal_pose
+    cmd_topic: /cmd_vel
+    rate_hz: 20.0
+    stale_timeout_s: 1.0   # wall-clock watchdog (inference runs at ~2-3 Hz)
+    start_enabled: false   # software e-stop: enable with /socialnav/enable
+    max_vx: 1.0            # m/s; the flat-terrain Go2 policy tracks 1.0 m/s exactly (policy range +-1)
+    min_vx: 0.0
+    max_vy: 0.0
+    max_wz: 1.0
+    k_yaw: 1.5
+    lookahead: 0.6
+    heading_slowdown_pow: 2.0
+    stop_turn_angle: 1.0472  # 60 deg
+    goal_tolerance: 0.5
+    goal_slowdown_radius: 1.5
+    align_mode: "align"      # "align" (rotate toward goal when |bearing| > align_enter) or "pure"
+    align_enter: 0.6109      # 35 deg
+    align_exit: 0.2618       # 15 deg
+    align_wz: 0.6
+    stop_reach: 0.35         # predicted path shorter than this = SocialNav says stop
+    full_speed_reach: 0.8
+    # goal_blend comes from the launch file (goal_blend:=, default 0.5)
+
+overlay_recorder:
+  ros__parameters:
+    use_sim_time: true
+    out_dir: ""
+    cam_mount: [0.28, 0.0, 0.45]
+    cam_pitch_deg: 5.0
+    base_height: 0.25     # Go2 base height while walking (flat-terrain policy, measured; bundled: 0.16)

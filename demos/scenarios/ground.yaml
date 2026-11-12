@@ -1,0 +1,8 @@
+# Bare flat floor, no scene. For locomotion tests (--gate2, --loco-sweep, --diag) and for checking the
+# ROS stack end to end without a splat. --curb-probe builds its own course on the same floor.
+name: ground
+seed: 0
+scene: {type: ground}
+robot: {start: [0.0, 0.0, 0.0]}     # x, y, yaw (rad) in odom (= world)
+goal: [10.0, 0.0]
+timeout_s: 90

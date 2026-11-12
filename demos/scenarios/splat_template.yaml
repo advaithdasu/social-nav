@@ -1,0 +1,39 @@
+# Template for a Gaussian-splat scenario. Copy it to demos/scenarios/<name>.yaml and fill it in.
+# docs/SPLATS.md has the full workflow (capture, 3DGRUT export, alignment, regions).
+# Not runnable as is: splats/example/scene.usdz doesn't exist.
+name: splat_template
+seed: 0
+scene:
+  type: splat
+  usdz: splats/example/scene.usdz        # relative to $WORK; splats/ is gitignored and not synced
+  # prim_path: /World                     # prim in the USDZ to reference, if it has no defaultPrim
+  # Splat file -> world: z up, metres, walkable ground at ground_z. Applied as scale, then rotations
+  # about world X, Y, Z (deg), then translate. Reconstructions often come out y-up or y-down and
+  # need +-90 deg about X; check with --preview.
+  transform: {translate: [0.0, 0.0, 0.0], rotate_xyz_deg: [0.0, 0.0, 0.0], scale: 1.0}
+  # collider: splats/example/collider.usd # optional mesh of ground/curbs/walls, made invisible
+  # collider_transform: {...}             # default: same as transform
+  ground_plane: true                      # invisible flat collision plane at ground_z
+  ground_z: 0.0
+robot:
+  start: [0.0, 0.0, 0.0]                  # x, y, yaw (rad) in world; put it where the capture camera walked
+  # start_z: 0.0                          # ground height under the start, if not ground_z
+goal: [10.0, 0.0]
+# route: [[5.0, 0.0]]                     # optional coarse waypoints, the goal on /goal_pose is a point
+# route_lookahead: 4.0                     # ... this far ahead along start -> route -> goal (0: next route point)
+timeout_s: 90
+# policy: sidewalkbench                   # default; flat | rough | bundled (DECISIONS #32)
+camera: {hfov_deg: 90.0, mount: [0.28, 0.0, 0.45], pitch_deg: 5.0}   # ~0.7 m above ground while walking
+# Optional top-down labels for the walkable/off-path metrics (sim/regions.py). Draw them on
+# preview_topdown.png from `scripts/run_sim.sh <name> --foreground --preview --no-ros`.
+# regions:
+#   default: grass
+#   walkable: [sidewalk, path, crosswalk]
+#   shapes:
+#     - {kind: road, rect: [-20.0, -9.0, 40.0, -2.0]}
+#     - {kind: sidewalk, polygon: [[-20.0, -2.0], [40.0, -2.0], [40.0, 1.5], [-20.0, 1.5]]}
+#     - {kind: path, points: [[2.0, 1.0], [3.0, 6.5]], width: 2.4}
+# Optional scripted mannequins drawn over the splat. Walking ones step aside for the robot
+# (`pedestrian_yield`, sim_core.YieldParams; {enabled: false} turns that off); standing ones idle:
+# pedestrians:
+#   - {path: [[12.0, 0.5], [-5.0, 0.5]], speed: 1.1, mode: once, start_delay: 1.0}
