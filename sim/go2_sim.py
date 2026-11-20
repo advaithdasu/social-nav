@@ -89,6 +89,9 @@ parser.add_argument("--preview", action="store_true",
                          "head-camera image to <run-dir>/preview_*.png and exit; for aligning a splat and drawing regions")
 parser.add_argument("--cmd-timeout", type=float, default=0.5, help="wall-clock /cmd_vel watchdog (s)")
 parser.add_argument("--max-wall", type=float, default=1800.0)
+parser.add_argument("--torch-threads", type=int, default=0,
+                    help="torch intra-op threads for the policy networks (they run on CPU inside the physics "
+                         "callback, next to PhysX's CPU threads); 0 = torch's default (one per core)")
 args, _unknown = parser.parse_known_args()
 
 # Kit defaults to "portable" mode rooted in the Isaac Sim install (writes kit/cache, kit/logs, kit/data
@@ -644,7 +647,11 @@ RESPAWN_BACK_S = 2.0  # after a fall, respawn at an upright pose from at least t
 class Go2:
     """Unitree Go2 + frozen locomotion policy, stepped from the physics callback.
 
-    policy="flat" (default): Isaac Lab's Isaac-Velocity-Flat-Unitree-Go2-v0 checkpoint, deployed
+    policy="auto" (the default, DECISIONS #32): "sidewalkbench", handing over to "rough" while
+    update_terrain sees a step under or just ahead of the robot.
+    policy="sidewalkbench": SidewalkBench's Go2 flat-terrain TorchScript policy, same deployment as
+    flat. Walks with the base at ~0.29 m.
+    policy="flat": Isaac Lab's Isaac-Velocity-Flat-Unitree-Go2-v0 checkpoint, deployed
     here exactly as trained (48-D obs, 50 Hz, joint targets = default + 0.25 * action, PhysX PD
     drive Kp 25 / Kd 0.5 / 23.5 N*m). Walks with the base at ~0.25 m.
     policy="rough": Isaac-Velocity-Rough-Unitree-Go2-v0, same deployment; its 187-D height-scan
@@ -1500,6 +1507,10 @@ def main():
     ground = make_ground_fn(sc)
     if uneven and policy in ("flat", "sidewalkbench"):
         log(f"note: {policy} policy on a collider mesh: it falls stepping off curbs; --policy auto doesn't (DECISIONS #32)")
+    if args.torch_threads > 0:
+        import torch
+
+        torch.set_num_threads(args.torch_threads)
     go2 = Go2(sc, policy, ground)
     log(f"locomotion policy: {policy}")
     head, intr = make_head_camera(sc["camera"])
@@ -1770,6 +1781,7 @@ def main():
     m.extra["rtf_episode"] = round((sim_time() - sim_ep0) / max(time.time() - wall_ep0, 1e-6), 3)
     m.extra["render_hz"] = render_hz
     m.extra["policy"] = policy
+    m.extra["torch_threads"] = args.torch_threads
     if policy == "auto":
         m.extra["rough_policy_frac"] = round(go2.rough_ticks / max(go2.ticks, 1), 3)
     m.extra["scene"] = sc["scene"]["type"] + (f" {os.path.basename(sc['scene']['usdz'])}" if sc["scene"].get("usdz") else "")

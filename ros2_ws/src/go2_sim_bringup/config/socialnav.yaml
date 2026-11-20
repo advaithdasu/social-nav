@@ -51,4 +51,4 @@ overlay_recorder:
     out_dir: ""
     cam_mount: [0.28, 0.0, 0.45]
     cam_pitch_deg: 5.0
-    base_height: 0.25     # Go2 base height while walking (flat-terrain policy, measured; bundled: 0.16)
+    base_height: 0.29     # Go2 base height while walking (sidewalkbench/auto, measured; flat: 0.25, bundled: 0.16)
