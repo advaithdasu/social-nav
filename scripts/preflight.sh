@@ -29,8 +29,10 @@ if [[ $what == sim || $what == all ]]; then
 fi
 
 if [[ $what == vlm || $what == all ]]; then
-  # The VLM may share a GPU with the sim only if it fits.
-  check_gpu vlm "$VLM_GPU" "$VLM_MIN_FREE_MIB"
+  # The VLM may share a GPU with the sim only if it fits. Once our server is up (run_batch.sh keeps
+  # it between runs with --keep-vlm) its own memory would fail this check, so skip it then.
+  if curl -sf "http://$VLM_HOST:$VLM_PORT/health" >/dev/null 2>&1; then ok "vlm GPU: our VLM server already running"
+  else check_gpu vlm "$VLM_GPU" "$VLM_MIN_FREE_MIB"; fi
   [[ -x "$VLM_ENV/bin/python" ]] && ok "vlm env: $VLM_ENV" || bad "vlm env missing (scripts/setup_vlm_env.sh)"
   [[ -f "$CKPT_DIR/config.json" ]] && ok "checkpoint: $CKPT_DIR" || bad "checkpoint missing: $CKPT_DIR"
   if ss -ltn "sport = :$VLM_PORT" | grep -q LISTEN; then
