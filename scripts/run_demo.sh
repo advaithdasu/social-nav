@@ -4,7 +4,7 @@
 #
 #   scripts/run_demo.sh <scenario> [--seed N] [--goal X Y] [--align align|pure] [--goal-blend W] [--no-bag]
 #                       [--no-record] [--keep-vlm] [--timeout S] [--policy auto|sidewalkbench|flat|rough|bundled]
-#                       [--torch-threads N]
+#                       [--torch-threads N] [--step-dz M]
 #   scenario: a name under demos/scenarios/ (a splat scene you set up from splat_template.yaml, or
 #             `ground` for a bare floor) or a path to a yaml
 #
@@ -15,7 +15,7 @@ source "$(dirname "$0")/common.sh"
 sngo2_resolve_gpus
 
 SC="${1:?scenario}"; shift
-SEED=0; GOAL=(); ALIGN=align; BAG=true; RECORD=1; KEEP_VLM=0; TIMEOUT=(); POLICY=(); BLEND=(); THREADS=()
+SEED=0; GOAL=(); ALIGN=align; BAG=true; RECORD=1; KEEP_VLM=0; TIMEOUT=(); POLICY=(); BLEND=(); THREADS=(); STEPDZ=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --seed) SEED="$2"; shift 2;;
@@ -28,6 +28,7 @@ while [[ $# -gt 0 ]]; do
     --timeout) TIMEOUT=(--timeout "$2"); shift 2;;
     --policy) POLICY=(--policy "$2"); shift 2;;
     --torch-threads) THREADS=(--torch-threads "$2"); shift 2;;
+    --step-dz) STEPDZ=(--step-dz "$2"); shift 2;;
     *) echo "unknown arg $1"; exit 1;;
   esac
 done
@@ -57,7 +58,7 @@ trap cleanup EXIT
 
 REC=(); (( RECORD )) && REC=(--record)
 "$WORK/scripts/run_sim.sh" "$SC" --exit-on-done --run-dir "$RUN" --metrics-csv "$WORK/demos/metrics.csv" \
-  --seed "$SEED" "${GOAL[@]}" "${TIMEOUT[@]}" "${POLICY[@]}" "${THREADS[@]}" "${REC[@]}"
+  --seed "$SEED" "${GOAL[@]}" "${TIMEOUT[@]}" "${POLICY[@]}" "${THREADS[@]}" "${STEPDZ[@]}" "${REC[@]}"
 
 # wait for the sim to publish /clock (first start compiles shaders: can take minutes)
 sngo2_log "waiting for /clock ..."

@@ -89,6 +89,9 @@ parser.add_argument("--preview", action="store_true",
                          "head-camera image to <run-dir>/preview_*.png and exit; for aligning a splat and drawing regions")
 parser.add_argument("--cmd-timeout", type=float, default=0.5, help="wall-clock /cmd_vel watchdog (s)")
 parser.add_argument("--max-wall", type=float, default=1800.0)
+parser.add_argument("--step-dz", type=float, default=None,
+                    help="policy auto: ground-height jump (m) between neighbouring look-ahead probes that hands "
+                         "control to the rough policy (default STEP_DZ, 0.04)")
 parser.add_argument("--torch-threads", type=int, default=0,
                     help="torch intra-op threads for the policy networks (they run on CPU inside the physics "
                          "callback, next to PhysX's CPU threads); 0 = torch's default (one per core)")
@@ -792,7 +795,7 @@ class Go2:
         c, s = math.cos(yaw), math.sin(yaw)
         zs = [ground_now if d == 0.0 else self.ground((pos[0] + d * c, pos[1] + d * s), float(pos[2]))
               for d in STEP_PROBE_D]
-        if max(abs(b - a) for a, b in zip(zs, zs[1:])) > STEP_DZ:
+        if max(abs(b - a) for a, b in zip(zs, zs[1:])) > (args.step_dz or STEP_DZ):
             self.rough_until = t + STEP_HOLD_S
         want = "rough" if t < self.rough_until else "sidewalkbench"
         if want != self.active:
@@ -1782,6 +1785,7 @@ def main():
     m.extra["render_hz"] = render_hz
     m.extra["policy"] = policy
     m.extra["torch_threads"] = args.torch_threads
+    m.extra["step_dz"] = args.step_dz or STEP_DZ
     if policy == "auto":
         m.extra["rough_policy_frac"] = round(go2.rough_ticks / max(go2.ticks, 1), 3)
     m.extra["scene"] = sc["scene"]["type"] + (f" {os.path.basename(sc['scene']['usdz'])}" if sc["scene"].get("usdz") else "")
