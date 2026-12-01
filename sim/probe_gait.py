@@ -395,7 +395,7 @@ else:
             app.update()
         img_attr.MakeVisible()
         reds = []
-        for k in range(3):
+        for _ in range(3):
             app.update()
             d = head.get_data("rgb")
             arr = _np(d[0] if isinstance(d, tuple) else d)

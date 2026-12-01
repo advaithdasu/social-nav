@@ -38,7 +38,7 @@ import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
 import isaacsim.core.experimental.utils.stage as stage_utils  # noqa: E402
 from isaacsim.storage.native import get_assets_root_path  # noqa: E402
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdSkel  # noqa: E402
+from pxr import Gf, Usd, UsdGeom, UsdLux, UsdSkel  # noqa: E402
 
 A = get_assets_root_path()
 OUT = os.path.join(os.environ.get("WORK", "."), "logs", "probe_people")
