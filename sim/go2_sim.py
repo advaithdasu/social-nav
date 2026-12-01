@@ -1381,7 +1381,7 @@ def posture(go2: Go2, update, sim_time, route: RouteTracker) -> dict:
 PED_PROBE_SPOTS = [(1.5, 0.0), (2.5, 0.0), (4.0, 0.0), (2.5, 0.8), (2.5, -0.8), (4.0, 1.2), (4.0, -1.2)]
 
 
-def ped_probe(go2: Go2, head, ped: "Pedestrian", update, run_dir: str) -> None:
+def ped_probe(go2: Go2, head, ped: Pedestrian, update, run_dir: str) -> None:
     """Head-camera images of the standing robot with no person (the person parked far away) and with
     the person at each PED_PROBE_SPOTS position, facing the robot."""
     from PIL import Image as PILImage

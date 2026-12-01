@@ -8,7 +8,6 @@ Everything is put in sidewalk coordinates: s along the SidewalkBench centerline 
 direction) and d, signed lateral offset (left of travel = +). For each SocialNav call we compare where its path
 ends (d of the 5th waypoint) with where the robot is and where the goal is."""
 import json
-import math
 import sys
 
 import matplotlib

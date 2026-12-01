@@ -1,0 +1,9 @@
+# The Python here runs in three interpreters (Isaac Sim 3.12, ROS 2 Jazzy 3.12, SocialNav 3.11),
+# so there is no single pyproject; this pins lint settings for all of it.
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "W", "B", "UP"]
+# E501: long lines are left to the author. B905: zip(strict=) would change runtime behaviour.
+ignore = ["E501", "B905"]

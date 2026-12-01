@@ -1,0 +1,23 @@
+# Lint and the pure-Python unit tests. Nothing here needs Isaac Sim, ROS 2 or a GPU.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pyyaml pytest ruff==0.16.6
+      - run: ruff check .
+      - name: unit tests
+        run: |
+          for pkg in sim/tests ros2_ws/src/waypoint_follower ros2_ws/src/socialnav_ros; do
+            (cd "$pkg" && python -m pytest -q) || exit 1
+          done
