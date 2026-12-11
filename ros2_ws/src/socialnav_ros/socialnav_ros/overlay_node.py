@@ -42,6 +42,8 @@ class OverlayRecorder(Node):
         self.out_dir = g("out_dir")
         if self.out_dir:
             os.makedirs(self.out_dir, exist_ok=True)
+            # image stamp (sim time) of every frame, so make_videos.sh can line this video up with the chase one
+            self.stamps = open(os.path.join(self.out_dir, "stamps.txt"), "w", buffering=1)
         self.mount = np.asarray(g("cam_mount"), dtype=np.float64)
         self.pitch = math.radians(float(g("cam_pitch_deg")))
         self.base_h = float(g("base_height"))
@@ -151,6 +153,7 @@ class OverlayRecorder(Node):
                     (255, 255, 255), 1, cv2.LINE_AA)
         if self.out_dir:
             cv2.imwrite(os.path.join(self.out_dir, f"{self.n:06d}.jpg"), bgr, [cv2.IMWRITE_JPEG_QUALITY, 88])
+            self.stamps.write(f"{t:.4f}\n")
             self.n += 1
         out = Image()
         out.header = msg.header
