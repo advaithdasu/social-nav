@@ -40,6 +40,9 @@ parser.add_argument("--goal", type=float, nargs=2, default=None)
 parser.add_argument("--seed", type=int, default=None)
 parser.add_argument("--timeout", type=float, default=None)
 parser.add_argument("--record", action="store_true", help="save chase-cam + head-cam frames for MP4")
+parser.add_argument("--hd", action="store_true",
+                    help="chase camera at 1920x1080, 30 Hz (default 960x540, 10 Hz), for demo videos; runs slower")
+parser.add_argument("--no-people", action="store_true", help="leave out the scenario's pedestrians")
 parser.add_argument("--chase-live", action="store_true",
                     help="publish the third-person chase camera on /chase/image_raw (needs ROS; --record saves its frames to disk)")
 parser.add_argument("--exit-on-done", action="store_true")
@@ -1166,12 +1169,15 @@ class Recorder:
         for d in self.dirs.values():
             os.makedirs(d, exist_ok=True)
         self.n = {k: 0 for k in self.dirs}
+        # sim time of every frame: scripts/make_videos.sh takes the frame rate and the offset between videos from it
+        self.stamps = {k: open(os.path.join(d, "stamps.txt"), "w", buffering=1) for k, d in self.dirs.items()}
 
-    def save(self, kind: str, rgb: np.ndarray):
+    def save(self, kind: str, rgb: np.ndarray, t: float):
         if rgb is None:
             return
         path = os.path.join(self.dirs[kind], f"{self.n[kind]:06d}.jpg")
-        self.PIL.fromarray(rgb).save(path, quality=88)
+        self.PIL.fromarray(rgb).save(path, quality=92 if args.hd else 88)
+        self.stamps[kind].write(f"{t:.4f}\n")
         self.n[kind] += 1
 
 
@@ -1484,6 +1490,10 @@ def main():
         overrides["seed"] = args.seed
     if args.timeout is not None:
         overrides["timeout_s"] = args.timeout
+    if args.hd:
+        overrides["chase_camera"] = {"width": 1920, "height": 1080, "rate_hz": 30.0}
+    if args.no_people:
+        overrides["pedestrians"] = []
     sc = load_scenario(args.scenario, overrides)
     probe_trials = None
     if args.curb_probe:  # own test course: bare floor + one platform per height, no people or props
@@ -1697,14 +1707,14 @@ def main():
                         if ros:
                             ros.publish_image(t_img, rgb)
                         if rec:
-                            rec.save("head", rgb)
+                            rec.save("head", rgb, t_img)
                     if ros:
                         ros.publish_peds(t_img, peds_xy)
                 if rec_due:
                     chase_rgb = rgb_from(chase[0])
                     if chase_rgb is not None:
                         if rec:
-                            rec.save("chase", chase_rgb)
+                            rec.save("chase", chase_rgb, t_img)
                         if ros and ros.pub_chase:
                             ros.publish_chase(t_img, chase_rgb)
             wall_split["render"] += time.time() - w_tick

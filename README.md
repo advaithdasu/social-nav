@@ -45,6 +45,7 @@ To run a SidewalkBench scene, download `ucla_sidewalk_backward` from [SidewalkBe
 ```bash
 scripts/run_demo.sh sb_ucla_sidewalk_backward_route_7
 scripts/run_demo.sh sb_ucla_sidewalk_backward_route_7 --align pure   # SocialNav steering only
+scripts/run_demo.sh sb_ucla_sidewalk_backward_route_5 --hd --no-people --no-bag   # 1080p video, slower
 scripts/run_batch.sh sb_ucla_sidewalk_backward_route_7 10 --no-record && python3 demos/summarize.py
 scripts/shutdown.sh
 ```
