@@ -6,6 +6,10 @@ This project runs [SocialNav](https://github.com/AMAP-EAI/SocialNav), a vision-l
 
 *Figure 1. 15 seconds of a 175 m walk around a city block. The pedestrians don't make way for the robot. The small picture is the robot's camera with SocialNav's suggested paths in grey.*
 
+![Spot passes people on a crosswalk, on a residential street and on a hill](docs/images/places.webp)
+
+*Figure 2. The same setup in three other places: crosswalks in Beverly Hills, a residential street and a hill.*
+
 ## 1. Overview
 
 SocialNav's authors tested it on a real robot dog. I wanted to try it in simulation, where I can place the pedestrians myself and repeat a run. I didn't train any models or scan any streets for this. The model, the scans and the walking policy are other people's work:
@@ -68,7 +72,7 @@ If nothing is in the way, the robot goes where SocialNav wants. If every option 
 
 ![The robot's camera with the sampled and planned paths drawn on it](docs/images/planner.jpg)
 
-*Figure 2. The robot's camera while it passes between two people and then goes around a man at the corner. SocialNav's paths are grey, the planner's path is orange, and the green triangle is the goal. The corner shows the same from above, with people in red.*
+*Figure 3. The robot's camera while it passes between two people and then goes around a man at the corner. SocialNav's paths are grey, the planner's path is orange, and the green triangle is the goal. The corner shows the same from above, with people in red.*
 
 The planner gets the positions of people from the simulator. The things on the ground come from a map made beforehand from the scan, by looking for solid points just above the ground.
 
@@ -86,7 +90,7 @@ I tested four scenes with a walking speed of up to 1.4 m/s. The pedestrians keep
 
 ![Spot passing pedestrians in the four scenes](docs/images/scenes.jpg)
 
-*Figure 3. The four scenes: city block, crosswalks, residential street and hill.*
+*Figure 4. The four scenes: city block, crosswalks, residential street and hill.*
 
 | Scene | Length | People | Time | Contacts | Closest person | Closest object | On sidewalk |
 |---|---|---|---|---|---|---|---|
