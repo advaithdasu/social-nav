@@ -1,0 +1,15 @@
+.env
+envs/
+cache/
+third_party/
+checkpoints/
+splats/
+sim/people/
+runs/
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

@@ -1,0 +1,16 @@
+/**:
+  ros__parameters:
+    use_sim_time: true
+
+socialnav_client:
+  ros__parameters:
+    num_samples: 8           # paths drawn from SocialNav per request
+    goal_blend: 0.3          # how far to pull SocialNav's heading toward the goal, 0 to 1
+    use_planner: true        # false: follow SocialNav's median path directly
+    history_dt: 1.0          # s between the 5 images SocialNav sees
+    step_scale: 0.5          # m per SocialNav step
+
+path_follower:
+  ros__parameters:
+    max_vx: 1.4              # m/s
+    max_wz: 1.0              # rad/s

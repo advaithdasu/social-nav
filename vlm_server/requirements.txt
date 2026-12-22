@@ -1,0 +1,17 @@
+# Python 3.11. scripts/setup_vlm.sh also installs SocialNav's own modified copy of transformers.
+torch==2.8.0
+torchvision==0.23.0
+accelerate==1.10.1
+diffusers==0.37.1
+torchcfm==1.0.7
+qwen-vl-utils==0.0.14
+huggingface-hub==0.34.4
+tokenizers==0.22.0
+safetensors==0.6.2
+numpy==1.26.4
+pillow==11.3.0
+pandas==2.2.3
+scipy==1.13.1
+jsonlines==4.0.0
+tqdm==4.67.1
+einops==0.8.1
